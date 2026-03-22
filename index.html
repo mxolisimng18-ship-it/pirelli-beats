@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIRELLI — PRODUCER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #080808;
+      --white: #f0ece4;
+      --accent: #c8ff00;
+      --dim: #1a1a1a;
+      --muted: #3a3a3a;
+      --text-muted: #666;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(200, 255, 0, 0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s ease, width 0.2s, height 0.2s, border-color 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring {
+      width: 48px; height: 48px;
+      border-color: var(--accent);
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 3rem;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      mix-blend-mode: normal;
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, var(--black) 0%, transparent 100%);
+      z-index: -1;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.25em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-tag {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 40%, rgba(200, 255, 0, 0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 20% 60%, rgba(200, 255, 0, 0.02) 0%, transparent 60%);
+    }
+
+    /* Tread mark decorative lines */
+    .tread {
+      position: absolute;
+      right: -10%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 255, 0, 0.04);
+      animation: spin 30s linear infinite;
+    }
+    .tread::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 255, 0, 0.03);
+    }
+    .tread::after {
+      content: '';
+      position: absolute;
+      inset: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 255, 0, 0.02);
+    }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 18vw, 18rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .hero-title span {
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 2.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: flex;
+      gap: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+
+    .hero-line {
+      position: absolute;
+      bottom: 0;
+      left: 3rem;
+      right: 3rem;
+      height: 1px;
+      background: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 6rem 3rem; }
+
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--muted);
+    }
+
+    /* ── BEATS ── */
+    .beats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1px;
+      background: var(--muted);
+      border: 1px solid var(--muted);
+    }
+
+    .beat-card {
+      background: var(--black);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .beat-card:hover { background: var(--dim); }
+
+    .beat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 2px;
+      height: 0;
+      background: var(--accent);
+      transition: height 0.3s ease;
+    }
+    .beat-card:hover::before { height: 100%; }
+
+    .beat-number {
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .beat-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .beat-meta {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Custom audio player */
+    .beat-player {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .play-btn {
+      width: 36px; height: 36px;
+      border: 1px solid var(--muted);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--white);
+      cursor: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+    .play-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--black);
+    }
+    .play-btn svg { width: 12px; height: 12px; fill: currentColor; }
+
+    .waveform {
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .waveform-bar {
+      flex: 1;
+      background: var(--muted);
+      border-radius: 1px;
+      transition: background 0.2s;
+    }
+    .beat-card:hover .waveform-bar { background: #333; }
+
+    .beat-bpm {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Placeholder note */
+    .player-note {
+      margin-top: 3rem;
+      padding: 1.5rem;
+      border: 1px solid var(--muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+    .player-note strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.2em;
+    }
+
+    /* ── SOCIAL ── */
+    .social-section {
+      border-top: 1px solid var(--muted);
+    }
+
+    .socials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--muted);
+      border: 1px solid var(--muted);
+      margin-top: 0;
+    }
+
+    .social-link {
+      background: var(--black);
+      padding: 2rem;
+      text-decoration: none;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .social-link:hover { background: var(--dim); }
+
+    .social-link::after {
+      content: '↗';
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: color 0.2s, transform 0.2s;
+    }
+    .social-link:hover::after {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .social-platform {
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .social-handle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 3rem;
+      border-top: 1px solid var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--muted); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav, section, .hero { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .hero { padding-bottom: 3rem; }
+      .hero-line { left: 1.5rem; right: 1.5rem; }
+      .hero-sub { gap: 1.5rem; flex-wrap: wrap; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">PIRELLI</a>
+    <span class="nav-tag">Trap / Hip-Hop &nbsp;·&nbsp; ZA</span>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="tread"></div>
+    <p class="hero-eyebrow">Producer · Beatmaker · Trap</p>
+    <h1 class="hero-title">
+      PIRELLI
+      <span>BEATS</span>
+    </h1>
+    <div class="hero-sub">
+      <span>Trap / Hip-Hop</span>
+      <span>Original Beats</span>
+      <span>Available Now</span>
+    </div>
+    <div class="hero-line"></div>
+  </section>
+
+  <!-- BEATS -->
+  <section id="beats">
+    <p class="section-label">01 — Music</p>
+    <div class="beats-grid">
+
+      <div class="beat-card">
+        <p class="beat-number">001</p>
+        <h2 class="beat-title">SMOKE & MIRRORS</h2>
+        <p class="beat-meta">Trap &nbsp;·&nbsp; 140 BPM &nbsp;·&nbsp; C# Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf1"></div>
+          <span class="beat-bpm">140 BPM</span>
+        </div>
+      </div>
+
+      <div class="beat-card">
+        <p class="beat-number">002</p>
+        <h2 class="beat-title">NIGHT DRIVE</h2>
+        <p class="beat-meta">Trap &nbsp;·&nbsp; 135 BPM &nbsp;·&nbsp; F Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf2"></div>
+          <span class="beat-bpm">135 BPM</span>
+        </div>
+      </div>
+
+      <div class="beat-card">
+        <p class="beat-number">003</p>
+        <h2 class="beat-title">COLD BLOODED</h2>
+        <p class="beat-meta">Hip-Hop &nbsp;·&nbsp; 90 BPM &nbsp;·&nbsp; G Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf3"></div>
+          <span class="beat-bpm">90 BPM</span>
+        </div>
+      </div>
+
+      <div class="beat-card">
+        <p class="beat-number">004</p>
+        <h2 class="beat-title">PRESSURE</h2>
+        <p class="beat-meta">Trap &nbsp;·&nbsp; 145 BPM &nbsp;·&nbsp; A Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf4"></div>
+          <span class="beat-bpm">145 BPM</span>
+        </div>
+      </div>
+
+      <div class="beat-card">
+        <p class="beat-number">005</p>
+        <h2 class="beat-title">DARK MATTER</h2>
+        <p class="beat-meta">Trap &nbsp;·&nbsp; 138 BPM &nbsp;·&nbsp; D Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf5"></div>
+          <span class="beat-bpm">138 BPM</span>
+        </div>
+      </div>
+
+      <div class="beat-card">
+        <p class="beat-number">006</p>
+        <h2 class="beat-title">GRIP</h2>
+        <p class="beat-meta">Hip-Hop &nbsp;·&nbsp; 95 BPM &nbsp;·&nbsp; B Minor</p>
+        <div class="beat-player">
+          <button class="play-btn" onclick="togglePlay(this)" aria-label="Play">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </button>
+          <div class="waveform" id="wf6"></div>
+          <span class="beat-bpm">95 BPM</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="player-note">
+      <strong>// HOW TO ADD YOUR REAL BEATS</strong>
+      Replace each beat card with a SoundCloud embed, or add an &lt;audio&gt; tag pointing to your audio file.
+      Upload your beats to SoundCloud → click Share → Embed → paste the iframe code here.
+      Your site is ready to deploy — just swap the placeholders!
+    </div>
+  </section>
+
+  <!-- SOCIALS -->
+  <section id="social" class="social-section">
+    <p class="section-label">02 — Connect</p>
+    <div class="socials-grid">
+
+      <a href="https://instagram.com/YOURHANDLE" target="_blank" class="social-link">
+        <span class="social-platform">Instagram</span>
+        <span class="social-handle">@YOURHANDLE</span>
+      </a>
+
+      <a href="https://soundcloud.com/YOURHANDLE" target="_blank" class="social-link">
+        <span class="social-platform">SoundCloud</span>
+        <span class="social-handle">PIRELLI</span>
+      </a>
+
+      <a href="https://youtube.com/@YOURHANDLE" target="_blank" class="social-link">
+        <span class="social-platform">YouTube</span>
+        <span class="social-handle">PIRELLI BEATS</span>
+      </a>
+
+      <a href="https://twitter.com/YOURHANDLE" target="_blank" class="social-link">
+        <span class="social-platform">Twitter / X</span>
+        <span class="social-handle">@YOURHANDLE</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 PIRELLI — ALL BEATS RESERVED</span>
+    <span>TRAP / HIP-HOP &nbsp;·&nbsp; ZA</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // Generate waveforms
+    function genWaveform(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'waveform-bar';
+        const h = 20 + Math.random() * 80;
+        bar.style.height = h + '%';
+        el.appendChild(bar);
+      }
+    }
+    ['wf1','wf2','wf3','wf4','wf5','wf6'].forEach(genWaveform);
+
+    // Play button toggle (visual only — wire up audio src to make real)
+    let currentPlaying = null;
+    function togglePlay(btn) {
+      if (currentPlaying && currentPlaying !== btn) {
+        currentPlaying.innerHTML = '<svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>';
+        currentPlaying.style.background = '';
+        currentPlaying.style.borderColor = '';
+        currentPlaying.style.color = '';
+      }
+      const isPlaying = btn.dataset.playing === 'true';
+      if (isPlaying) {
+        btn.innerHTML = '<svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>';
+        btn.dataset.playing = 'false';
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        currentPlaying = null;
+      } else {
+        btn.innerHTML = '<svg viewBox="0 0 10 12"><rect x="1" y="0" width="3" height="12"/><rect x="6" y="0" width="3" height="12"/></svg>';
+        btn.dataset.playing = 'true';
+        btn.style.background = 'var(--accent)';
+        btn.style.borderColor = 'var(--accent)';
+        btn.style.color = 'var(--black)';
+        currentPlaying = btn;
+      }
+    }
+
+    // Animate waveform bars when "playing"
+    setInterval(() => {
+      document.querySelectorAll('.beat-card').forEach(card => {
+        const btn = card.querySelector('.play-btn');
+        if (btn && btn.dataset.playing === 'true') {
+          card.querySelectorAll('.waveform-bar').forEach(bar => {
+            bar.style.height = (20 + Math.random() * 80) + '%';
+            bar.style.background = 'var(--accent)';
+            bar.style.transition = 'height 0.15s ease, background 0.2s';
+          });
+        } else {
+          card.querySelectorAll('.waveform-bar').forEach(bar => {
+            bar.style.background = '';
+          });
+        }
+      });
+    }, 150);
+  </script>
+</body>
+</html>
